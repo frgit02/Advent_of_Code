@@ -1,4 +1,4 @@
-(* Advent of Code Day 2 - Problem 2 *)
+(* Advent of Code Day 2 - Problem 1 *)
 (* Theme: Advent of Recursion *)
 
 (* Sign detection using compare (bit-level recursion),
@@ -9,6 +9,8 @@ let greater_than a b = less_than b a
 let less_than_or_equal a b = less_than a b || a = b
 let greater_than_or_equal a b = greater_than a b || a = b
 let absolute_value n = if sign_of n = -1 then 0 - n else n
+let min_of a b = if less_than a b then a else b
+let max_of a b = if greater_than a b then a else b
 
 let power_of_10 n =
   let rec loop exp acc =
@@ -70,65 +72,41 @@ let modulo a b =
     let quot = integer_division a b in
     a - integer_multiply quot b
 
+(* Generate double number *)
+let make_double base =
+  let k = count_digits base in
+  let p = power_of_10 k in
+  integer_multiply base p + base
+
 let min_k_digit_number k = if k = 1 then 1 else power_of_10 (k - 1)
 let max_k_digit_number k = power_of_10 k - 1
 
-(* Generate repeated number *)
-let make_repeated base r =
-  let k = count_digits base in
-  let p = power_of_10 k in
-  let rec loop reps acc =
-    if reps = 0 then acc
-    else loop (reps - 1) (integer_multiply acc p + base)
-  in
-  loop r 0
-
-let is_canonical base k =
-  let rec check_divisor d =
-    if greater_than d (integer_division k 2) then true
-    else if modulo k d = 0 then
-      let reps = integer_division k d in
-      let repunit = integer_division (power_of_10 k - 1) (power_of_10 d - 1) in
-      let small_base = integer_division base repunit in
-      let candidate = make_repeated small_base reps in
-      if candidate = base then false
-      else check_divisor (d + 1)
-    else check_divisor (d + 1)
-  in
-  check_divisor 1
-
-let count_with_k_and_r k r lo hi =
+let count_doubles_with_k k lo hi =
   let min_base = min_k_digit_number k in
   let max_base = max_k_digit_number k in
+  let p = power_of_10 k in
   let rec loop base count sum =
     if greater_than base max_base then (count, sum)
     else
-      let repeated_num = make_repeated base r in
-      if greater_than repeated_num hi then (count, sum)
-      else if less_than repeated_num lo then
+      let double_num = integer_multiply base p + base in
+      if greater_than double_num hi then (count, sum)
+      else if less_than double_num lo then
         loop (base + 1) count sum
-      else if is_canonical base k then
-        loop (base + 1) (count + 1) (sum + repeated_num)
       else
-        loop (base + 1) count sum
+        loop (base + 1) (count + 1) (sum + double_num)
   in
   loop min_base 0 0
 
-let count_repeated lo hi =
-  let max_total_digits = count_digits hi in
-  let rec loop_k k total_count total_sum =
-    if greater_than k (integer_division max_total_digits 2) then (total_count, total_sum)
+let count_doubles lo hi =
+  let max_digits = count_digits hi in
+  let max_k = integer_division (max_digits + 1) 2 in
+  let rec loop k total_count total_sum =
+    if greater_than k max_k then (total_count, total_sum)
     else
-      let rec loop_r r count sum =
-        if greater_than (integer_multiply k r) max_total_digits then (count, sum)
-        else
-          let (c, s) = count_with_k_and_r k r lo hi in
-          loop_r (r + 1) (count + c) (sum + s)
-      in
-      let (added_c, added_s) = loop_r 2 0 0 in
-      loop_k (k + 1) (total_count + added_c) (total_sum + added_s)
+      let (c, s) = count_doubles_with_k k lo hi in
+      loop (k + 1) (total_count + c) (total_sum + s)
   in
-  loop_k 1 0 0
+  loop 1 0 0
 
 let read_line filename =
   let ic = open_in filename in
@@ -170,7 +148,7 @@ let rec aggregate tuples total_count total_sum =
   match tuples with
   | [] -> (total_count, total_sum)
   | (lo, hi) :: rest ->
-      let (c, s) = count_repeated lo hi in
+      let (c, s) = count_doubles lo hi in
       aggregate rest (total_count + c) (total_sum + s)
 
 let () =
@@ -178,6 +156,6 @@ let () =
   let line = read_line "input.txt" in
   let tuples = parse_tuples line in
   let (count, sum) = aggregate tuples 0 0 in
-  Printf.printf "Total repeated numbers: %d\n" count;
-  Printf.printf "Sum of repeated numbers: %d\n" sum;
-  Printf.printf "Time: %.3fs\n" (Sys.time () -. t0)
+  Printf.printf "Total double numbers: %d\n" count;
+  Printf.printf "Sum of double numbers: %d\n" sum;
+  Printf.printf "Time: %.4fs\n" (Sys.time () -. t0)

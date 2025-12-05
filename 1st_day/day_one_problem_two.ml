@@ -104,4 +104,4 @@ let () =
   let password = password_instructions instructions in
   let end_time = Sys.time () in
   Printf.printf "Password: %d\n" password;
-  Printf.printf "Time: %.2fs\n" (end_time -. start_time)
+  Printf.printf "Time: %.4fs\n" (end_time -. start_time)

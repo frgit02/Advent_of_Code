@@ -9,9 +9,15 @@ All solutions are implemented in OCaml with a focus on using recursion wherever 
 ## Structure
 
 ```
-1_st_day/
+1st_day/
   day_one_problem_one.ml   # Problem 1 solution
   day_one_problem_two.ml   # Problem 2 solution
+2nd_day/
+  day_two_problem_one.ml
+  day_two_problem_two.ml
+3rd_day/
+  day_three_problem_one.ml
+  day_three_problem_two.ml
 ```
 
 ## Running
@@ -19,4 +25,6 @@ All solutions are implemented in OCaml with a focus on using recursion wherever 
 ```bash
 ocaml 1_st_day/day_one_problem_one.ml
 ocaml 1_st_day/day_one_problem_two.ml
+
+etc.
 ```
